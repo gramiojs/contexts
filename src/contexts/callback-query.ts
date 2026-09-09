@@ -8,7 +8,9 @@ import {
 	applyMixins,
 	filterPayload,
 	isParsable,
+	isRichString,
 	memoizeGetters,
+	type RichStringLike,
 } from "../utils";
 import { Context } from "./context";
 import { MessageContext } from "./message";
@@ -148,7 +150,7 @@ class CallbackQueryContext<Bot extends BotLike> extends Context<Bot> {
 
 	/** Edits a callback query messages text */
 	editText(
-		text: TelegramParams.EditMessageTextParams["text"],
+		text: TelegramParams.EditMessageTextParams["text"] | RichStringLike,
 		params: Partial<TelegramParams.EditMessageTextParams> = {},
 	) {
 		if (this.hasMessage()) {
@@ -163,10 +165,15 @@ class CallbackQueryContext<Bot extends BotLike> extends Context<Bot> {
 		if (this.businessConnectionId && !params.business_connection_id)
 			params.business_connection_id = this.businessConnectionId;
 
+		const body = isRichString(text)
+			? { rich_message: text.toInputRichMessage() }
+			: { text };
+		const { text: _text, rich_message: _richMessage, ...safeParams } = params;
+
 		return this.bot.api.editMessageText({
 			inline_message_id: this.inlineMessageId,
-			text,
-			...params,
+			...safeParams,
+			...body,
 		});
 	}
 

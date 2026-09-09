@@ -1,5 +1,5 @@
 import type { TelegramObjects, TelegramParams } from "@gramio/types";
-import { applyMixins, isRichString } from "utils";
+import { applyMixins, isRichString, type RichStringLike } from "utils";
 import { Poll } from "../../structures/index";
 import type {
 	BotLike,
@@ -19,9 +19,15 @@ let richDraftCounter = 0;
 
 /** Reduce a {@link RichChunk} to its rich-markdown string. */
 function chunkToMarkdown(chunk: RichChunk): string {
-	return typeof chunk === "string"
-		? chunk
-		: (chunk.toInputRichMessage().markdown ?? "");
+	if (typeof chunk === "string") return chunk;
+
+	const richMessage = chunk.toInputRichMessage();
+	if (typeof richMessage.markdown !== "string")
+		throw new TypeError(
+			"streamRichMessage accepts Markdown rich values only; native structured blocks cannot be streamed as Markdown chunks.",
+		);
+
+	return richMessage.markdown;
 }
 
 /**
@@ -399,21 +405,24 @@ class SendMixin<Bot extends BotLike> {
 	/**
 	 * Sends message to current chat.
 	 *
-	 * Pass a `@gramio/format` `RichString` (from `@gramio/format/rich`) and it is sent via
-	 * `sendRichMessage` instead — `bot.api.*` stays 1:1; the method is chosen here.
+	 * Pass a branded `@gramio/format` rich value (Markdown `RichString` or a native structured
+	 * block/message from `@gramio/format/rich`) and it is sent via `sendRichMessage` instead —
+	 * `bot.api.*` stays 1:1; the method is chosen here.
 	 */
 	async send(
-		text: TelegramParams.SendMessageParams["text"],
+		text: TelegramParams.SendMessageParams["text"] | RichStringLike,
 		params: Optional<TelegramParams.SendMessageParams, "chat_id" | "text"> = {},
 	) {
-		if (isRichString(text))
+		if (isRichString(text)) {
+			const { text: _text, ...safeParams } = params;
 			return this.sendRichMessage(
 				text.toInputRichMessage(),
-				params as Optional<
+				safeParams as Optional<
 					TelegramParams.SendRichMessageParams,
 					"chat_id" | "rich_message"
 				>,
 			);
+		}
 
 		if (this.businessConnectionId && !params.business_connection_id)
 			params.business_connection_id = this.businessConnectionId;

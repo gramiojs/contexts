@@ -443,7 +443,7 @@ export type MessageDraftPiece =
 			entities?: TelegramObjects.TelegramMessageEntity[];
 	  };
 
-/** A chunk appendable to a rich message draft — a `@gramio/format` `RichString` or raw rich-markdown. */
+/** A chunk appendable to a Markdown rich-message draft — a `@gramio/format` `RichString` or raw rich-markdown. */
 export type RichChunk = string | RichStringLike;
 
 /** Options for {@link Contexts.MessageContext.streamRichMessage | streamRichMessage} */

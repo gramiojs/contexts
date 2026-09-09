@@ -3,16 +3,16 @@ import type { Message } from "./structures/index";
 
 import type { MessageEventName } from "./types";
 
-/** A value carrying a `@gramio/format` rich message (see {@link isRichString}). */
+/** A branded value carrying a `@gramio/format` rich message (Markdown or structured blocks). */
 export interface RichStringLike {
 	toInputRichMessage(): TelegramObjects.TelegramInputRichMessage;
 }
 
-// Brand key shared with `@gramio/format`'s `RichString` (see `@gramio/format/rich`).
+// Brand key shared with `@gramio/format` rich values (see `@gramio/format/rich`).
 const RICH_STRING_BRAND = Symbol.for("@gramio/format/rich.RichString");
 
 /**
- * Detect a `@gramio/format` `RichString` **without importing `@gramio/format`** — by its global
+ * Detect a `@gramio/format` rich value **without importing `@gramio/format`** — by its global
  * brand symbol. Lets `ctx.send`/`reply`/`editText` route a rich message to `sendRichMessage`
  * while keeping `@gramio/contexts` free of a `@gramio/format` dependency.
  */

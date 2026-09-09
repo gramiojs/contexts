@@ -3,7 +3,12 @@ import { inspectable } from "inspectable";
 
 import { ChosenInlineResult } from "../structures/index";
 import type { BotLike, Constructor, Require } from "../types";
-import { applyMixins, filterPayload } from "../utils";
+import {
+	applyMixins,
+	filterPayload,
+	isRichString,
+	type RichStringLike,
+} from "../utils";
 import { Context } from "./context";
 import { ChatActionMixin, CloneMixin, SendMixin } from "./mixins/index";
 
@@ -45,7 +50,7 @@ class ChosenInlineResultContext<Bot extends BotLike> extends Context<Bot> {
 
 	/** Edits a callback query messages text */
 	editText(
-		text: TelegramParams.EditMessageTextParams["text"],
+		text: TelegramParams.EditMessageTextParams["text"] | RichStringLike,
 		params: Partial<TelegramParams.EditMessageTextParams> = {},
 	) {
 		if (!this.hasInlineMessageId()) {
@@ -57,10 +62,15 @@ class ChosenInlineResultContext<Bot extends BotLike> extends Context<Bot> {
 		if (this.businessConnectionId && !params.business_connection_id)
 			params.business_connection_id = this.businessConnectionId;
 
+		const body = isRichString(text)
+			? { rich_message: text.toInputRichMessage() }
+			: { text };
+		const { text: _text, rich_message: _richMessage, ...safeParams } = params;
+
 		return this.bot.api.editMessageText({
 			inline_message_id: this.inlineMessageId,
-			text,
-			...params,
+			...safeParams,
+			...body,
 		});
 	}
 

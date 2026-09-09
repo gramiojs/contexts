@@ -2,7 +2,7 @@ import type { TelegramObjects, TelegramParams } from "@gramio/types";
 
 import { MessageId } from "../../structures/index";
 import type { BotLike, MaybeArray, Optional } from "../../types";
-import { applyMixins, isRichString } from "../../utils";
+import { applyMixins, isRichString, type RichStringLike } from "../../utils";
 import type { Context } from "../context";
 import { MessageContext } from "../message";
 import type { SendMixin } from "./send";
@@ -23,7 +23,7 @@ type WithQuote<T = {}> = { quote: string } & T;
 class NodeMixin<Bot extends BotLike> {
 	/** Replies to current message */
 	reply(
-		text: TelegramParams.SendMessageParams["text"],
+		text: TelegramParams.SendMessageParams["text"] | RichStringLike,
 		params: WithPartialReplyParameters<
 			Optional<TelegramParams.SendMessageParams, "chat_id" | "text">
 		> = {},
@@ -729,22 +729,23 @@ class NodeMixin<Bot extends BotLike> {
 
 	/** Edits current message text */
 	async editMessageText(
-		text: TelegramParams.EditMessageTextParams["text"],
+		text: TelegramParams.EditMessageTextParams["text"] | RichStringLike,
 		params: Partial<TelegramParams.EditMessageTextParams> = {},
 	) {
 		if (this.businessConnectionId && !params.business_connection_id)
 			params.business_connection_id = this.businessConnectionId;
 
-		// A `@gramio/format` RichString edits via `rich_message` (same method, different param).
+		// A branded `@gramio/format` rich value edits via `rich_message` (same method, different param).
 		const body = isRichString(text)
 			? { rich_message: text.toInputRichMessage() }
 			: { text };
+		const { text: _text, rich_message: _richMessage, ...safeParams } = params;
 
 		const response = await this.bot.api.editMessageText({
 			chat_id: this.chatId || this.senderId || 0,
 			message_id: this.id,
+			...safeParams,
 			...body,
-			...params,
 		});
 
 		if (response === true) {
@@ -759,7 +760,7 @@ class NodeMixin<Bot extends BotLike> {
 
 	/** Edits current message text. An alias for `editMessageText` */
 	editText(
-		text: TelegramParams.EditMessageTextParams["text"],
+		text: TelegramParams.EditMessageTextParams["text"] | RichStringLike,
 		params?: Partial<TelegramParams.EditMessageTextParams>,
 	) {
 		return this.editMessageText(text, params);

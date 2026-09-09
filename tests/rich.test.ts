@@ -35,11 +35,38 @@ function makeCtx(calls: { method: string; params: Record<string, unknown> }[]) {
 describe("rich routing in context methods", () => {
 	test("send(RichString) → sendRichMessage with rich_message", async () => {
 		const calls: { method: string; params: Record<string, unknown> }[] = [];
-		await makeCtx(calls).send(fakeRich("# hi") as unknown as string);
+		await makeCtx(calls).send(fakeRich("# hi") as unknown as string, {
+			text: "stale text should be ignored",
+		});
 		expect(calls[0].method).toBe("sendRichMessage");
 		expect(calls[0].params.rich_message).toEqual({ markdown: "# hi" });
 		expect(calls[0].params.chat_id).toBe(123);
 		expect(calls[0].params.text).toBeUndefined();
+	});
+
+	test("send(structured rich block) → sendRichMessage with blocks", async () => {
+		const calls: { method: string; params: Record<string, unknown> }[] = [];
+		const structured = {
+			[RICH_BRAND]: true,
+			toInputRichMessage: () => ({
+				blocks: [
+					{
+						type: "table",
+						cells: [[{ text: "A", align: "left", valign: "top" }]],
+					},
+				],
+			}),
+		};
+		await makeCtx(calls).send(structured as unknown as string);
+		expect(calls[0].method).toBe("sendRichMessage");
+		expect(calls[0].params.rich_message).toEqual({
+			blocks: [
+				{
+					type: "table",
+					cells: [[{ text: "A", align: "left", valign: "top" }]],
+				},
+			],
+		});
 	});
 
 	test("send(string) → sendMessage (unchanged)", async () => {
@@ -58,10 +85,29 @@ describe("rich routing in context methods", () => {
 
 	test("editText(RichString) → editMessageText with rich_message, no text", async () => {
 		const calls: { method: string; params: Record<string, unknown> }[] = [];
-		await makeCtx(calls).editText(fakeRich("**x**") as unknown as string);
+		await makeCtx(calls).editText(fakeRich("**x**") as unknown as string, {
+			text: "stale text should be ignored",
+			rich_message: { markdown: "stale rich message" },
+		});
 		expect(calls[0].method).toBe("editMessageText");
 		expect(calls[0].params.rich_message).toEqual({ markdown: "**x**" });
 		expect(calls[0].params.text).toBeUndefined();
+	});
+
+	test("streamRichMessage rejects native structured blocks instead of dropping them", () => {
+		const calls: { method: string; params: Record<string, unknown> }[] = [];
+		const draft = makeCtx(calls).streamRichMessage();
+		const structured = {
+			[RICH_BRAND]: true,
+			toInputRichMessage: () => ({
+				blocks: [{ type: "paragraph", text: "native" }],
+			}),
+		};
+
+		expect(() => draft.append(structured as unknown as string)).toThrow(
+			"streamRichMessage accepts Markdown rich values only",
+		);
+		expect(calls).toHaveLength(0);
 	});
 });
 
