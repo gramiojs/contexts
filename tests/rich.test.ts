@@ -76,6 +76,14 @@ describe("rich routing in context methods", () => {
 		expect(calls[0].params.text).toBe("plain");
 	});
 
+	test("brand-only objects stay on the plain-text path", async () => {
+		const calls: { method: string; params: Record<string, unknown> }[] = [];
+		const brandOnly = { [RICH_BRAND]: true };
+		await makeCtx(calls).send(brandOnly as unknown as string);
+		expect(calls[0].method).toBe("sendMessage");
+		expect(calls[0].params.text).toBe(brandOnly);
+	});
+
 	test("reply(RichString) inherits the branch → sendRichMessage", async () => {
 		const calls: { method: string; params: Record<string, unknown> }[] = [];
 		await makeCtx(calls).reply(fakeRich("body") as unknown as string);

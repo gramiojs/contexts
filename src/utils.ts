@@ -20,7 +20,8 @@ export function isRichString(value: unknown): value is RichStringLike {
 	return (
 		!!value &&
 		typeof value === "object" &&
-		(value as Record<symbol, unknown>)[RICH_STRING_BRAND] === true
+		(value as Record<symbol, unknown>)[RICH_STRING_BRAND] === true &&
+		typeof (value as Partial<RichStringLike>).toInputRichMessage === "function"
 	);
 }
 
