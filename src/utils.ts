@@ -120,6 +120,8 @@ export const isParsable = (source: string) => {
 
 /** Array of SERVICE_MESSAGE_EVENTS */
 export const SERVICE_MESSAGE_EVENTS: MessageEventName[] = [
+	"paid_messages_waived",
+	"ton_wallet_transfer",
 	"new_chat_members",
 	"left_chat_member",
 	"new_chat_title",
@@ -175,6 +177,8 @@ export const SERVICE_MESSAGE_EVENTS: MessageEventName[] = [
 
 /** Array of EVENTS */
 export const EVENTS: [keyof Message, MessageEventName][] = [
+	["paidMessagesWaived", "paid_messages_waived"],
+	["tonWalletTransfer", "ton_wallet_transfer"],
 	["newChatMembers", "new_chat_members"],
 	["leftChatMember", "left_chat_member"],
 	["newChatTitle", "new_chat_title"],

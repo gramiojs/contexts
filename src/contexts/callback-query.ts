@@ -25,6 +25,16 @@ interface CallbackQueryContextOptions<Bot extends BotLike> {
 
 /** Called when `callback_query` event occurs */
 class CallbackQueryContext<Bot extends BotLike> extends Context<Bot> {
+	/** Updates widget data in the callback's message or inline message. */
+	editWidgetData(params: TelegramParams.EditMessageWidgetDataParams = {}) {
+		return this.bot.api.editMessageWidgetData({
+			...(this.inlineMessageId
+				? { inline_message_id: this.inlineMessageId }
+				: { chat_id: this.chatId, message_id: this.message?.id }),
+			...params,
+		});
+	}
+
 	/** The raw data that is used for this Context */
 	payload: TelegramObjects.TelegramCallbackQuery;
 

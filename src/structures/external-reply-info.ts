@@ -1,3 +1,4 @@
+import { Widget } from "./widget";
 import type { TelegramObjects } from "@gramio/types";
 import { Inspect, Inspectable } from "inspectable";
 import { memoizeGetters } from "../utils";
@@ -347,9 +348,20 @@ export class ExternalReplyInfo {
 			? new PaidMediaInfo(this.payload.paid_media)
 			: undefined;
 	}
+
+	/**
+	 * *Optional*. Message is an HTML widget, information about the widget
+	 */
+	@Inspect({ nullable: false })
+	get widget() {
+		return this.payload.widget == null
+			? undefined
+			: new Widget(this.payload.widget);
+	}
 }
 
 memoizeGetters(ExternalReplyInfo, [
+	"widget",
 	"origin",
 	"chat",
 	"linkPreviewOptions",

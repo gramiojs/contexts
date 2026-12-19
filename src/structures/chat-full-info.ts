@@ -1,3 +1,5 @@
+import { ChatShareTheme } from "./chat-share-theme";
+import { TonWalletCard } from "./ton-wallet-card";
 import type { TelegramObjects } from "@gramio/types";
 import { Inspect, Inspectable } from "inspectable";
 import { memoizeGetters } from "../utils";
@@ -495,8 +497,30 @@ export class ChatFullInfo {
 
 		return new Community(community);
 	}
+
+	/**
+	 * *Optional*. For private chats, the TON wallet card of the user, which is shown on their profile page
+	 */
+	@Inspect({ nullable: false })
+	get tonWalletCard() {
+		return this.payload.ton_wallet_card == null
+			? undefined
+			: new TonWalletCard(this.payload.ton_wallet_card);
+	}
+
+	/**
+	 * *Optional*. For private chats, supergroups and channels, the theme of the screen for sharing a link to the user or the chat; omitted if the default theme is used
+	 */
+	@Inspect({ nullable: false })
+	get shareTheme() {
+		return this.payload.share_theme == null
+			? undefined
+			: new ChatShareTheme(this.payload.share_theme);
+	}
 }
 memoizeGetters(ChatFullInfo, [
+	"tonWalletCard",
+	"shareTheme",
 	"photo",
 	"birthdate",
 	"businessIntro",

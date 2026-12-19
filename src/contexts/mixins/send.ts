@@ -86,7 +86,10 @@ export class RichMessageDraft<Bot extends BotLike> {
 		this.#draftParams = draftParams;
 
 		const messageParams: Record<string, unknown> = { ...options.messageParams };
-		if (businessConnectionId && messageParams.business_connection_id === undefined)
+		if (
+			businessConnectionId &&
+			messageParams.business_connection_id === undefined
+		)
 			messageParams.business_connection_id = businessConnectionId;
 		if (threadId && messageParams.message_thread_id === undefined)
 			messageParams.message_thread_id = threadId;
@@ -270,7 +273,10 @@ export class MessageDraft<Bot extends BotLike> {
 		this.#draftParams = draftParams;
 
 		const messageParams: Record<string, unknown> = { ...options.messageParams };
-		if (businessConnectionId && messageParams.business_connection_id === undefined)
+		if (
+			businessConnectionId &&
+			messageParams.business_connection_id === undefined
+		)
 			messageParams.business_connection_id = businessConnectionId;
 		if (threadId && messageParams.message_thread_id === undefined)
 			messageParams.message_thread_id = threadId;
@@ -293,7 +299,10 @@ export class MessageDraft<Bot extends BotLike> {
 			throw new Error("MessageDraft: cannot append after finalize()");
 		const { text, entities } = normalizeDraftAppend(piece);
 		// Roll the completed segment over to its own message once we'd exceed the limit.
-		if (this.#text.length > 0 && this.#text.length + text.length > MESSAGE_TEXT_LIMIT)
+		if (
+			this.#text.length > 0 &&
+			this.#text.length + text.length > MESSAGE_TEXT_LIMIT
+		)
 			this.#rollover();
 
 		const base = this.#text.length;
@@ -402,6 +411,37 @@ interface SendMixinMetadata {
 
 /** This object represents a mixin which can invoke `chatId`/`senderId`-dependent methods */
 class SendMixin<Bot extends BotLike> {
+	/** Sends an HTML widget to the current chat. */
+	async sendWidget(
+		html: TelegramParams.SendWidgetParams["html"],
+		params: Optional<TelegramParams.SendWidgetParams, "chat_id" | "html"> = {},
+	) {
+		const response = await this.bot.api.sendWidget({
+			chat_id: this.chatId || this.senderId || 0,
+			message_thread_id: this.isTopicMessage?.() ? this.threadId : undefined,
+			html: html,
+			...params,
+		});
+		return new MessageContext({ bot: this.bot, payload: response });
+	}
+
+	/** Sends a shared widget to the current chat. */
+	async sendSharedWidget(
+		widgetId: TelegramParams.SendSharedWidgetParams["widget_id"],
+		params: Optional<
+			TelegramParams.SendSharedWidgetParams,
+			"chat_id" | "widget_id"
+		> = {},
+	) {
+		const response = await this.bot.api.sendSharedWidget({
+			chat_id: this.chatId || this.senderId || 0,
+			message_thread_id: this.isTopicMessage?.() ? this.threadId : undefined,
+			widget_id: widgetId,
+			...params,
+		});
+		return new MessageContext({ bot: this.bot, payload: response });
+	}
+
 	/**
 	 * Sends message to current chat.
 	 *
@@ -430,7 +470,11 @@ class SendMixin<Bot extends BotLike> {
 			params.message_thread_id = this.threadId;
 
 		const response = await this.bot.api.sendMessage({
-			chat_id: this.chatId || this.senderId || 0,
+			chat_id:
+				params.ephemeral_message_parameters?.callback_query_id &&
+				params.ephemeral_message_parameters.receiver_user_id === undefined
+					? undefined
+					: this.chatId || this.senderId || 0,
 			text,
 			...params,
 		});
@@ -455,7 +499,11 @@ class SendMixin<Bot extends BotLike> {
 			params.message_thread_id = this.threadId;
 
 		const response = await this.bot.api.sendRichMessage({
-			chat_id: this.chatId || this.senderId || 0,
+			chat_id:
+				params.ephemeral_message_parameters?.callback_query_id &&
+				params.ephemeral_message_parameters.receiver_user_id === undefined
+					? undefined
+					: this.chatId || this.senderId || 0,
 			rich_message: richMessage,
 			...params,
 		});
@@ -564,7 +612,11 @@ class SendMixin<Bot extends BotLike> {
 			params.message_thread_id = this.threadId;
 
 		const response = await this.bot.api.sendPhoto({
-			chat_id: this.chatId || this.senderId || 0,
+			chat_id:
+				params.ephemeral_message_parameters?.callback_query_id &&
+				params.ephemeral_message_parameters.receiver_user_id === undefined
+					? undefined
+					: this.chatId || this.senderId || 0,
 			photo,
 			...params,
 		});
@@ -590,7 +642,11 @@ class SendMixin<Bot extends BotLike> {
 			params.message_thread_id = this.threadId;
 
 		const response = await this.bot.api.sendLivePhoto({
-			chat_id: this.chatId || this.senderId || 0,
+			chat_id:
+				params.ephemeral_message_parameters?.callback_query_id &&
+				params.ephemeral_message_parameters.receiver_user_id === undefined
+					? undefined
+					: this.chatId || this.senderId || 0,
 			live_photo: livePhoto,
 			photo,
 			...params,
@@ -616,7 +672,11 @@ class SendMixin<Bot extends BotLike> {
 			params.message_thread_id = this.threadId;
 
 		const response = await this.bot.api.sendDocument({
-			chat_id: this.chatId || this.senderId || 0,
+			chat_id:
+				params.ephemeral_message_parameters?.callback_query_id &&
+				params.ephemeral_message_parameters.receiver_user_id === undefined
+					? undefined
+					: this.chatId || this.senderId || 0,
 			document,
 			...params,
 		});
@@ -638,7 +698,11 @@ class SendMixin<Bot extends BotLike> {
 			params.message_thread_id = this.threadId;
 
 		const response = await this.bot.api.sendAudio({
-			chat_id: this.chatId || this.senderId || 0,
+			chat_id:
+				params.ephemeral_message_parameters?.callback_query_id &&
+				params.ephemeral_message_parameters.receiver_user_id === undefined
+					? undefined
+					: this.chatId || this.senderId || 0,
 			audio,
 			...params,
 		});
@@ -660,7 +724,11 @@ class SendMixin<Bot extends BotLike> {
 			params.message_thread_id = this.threadId;
 
 		const response = await this.bot.api.sendVideo({
-			chat_id: this.chatId || this.senderId || 0,
+			chat_id:
+				params.ephemeral_message_parameters?.callback_query_id &&
+				params.ephemeral_message_parameters.receiver_user_id === undefined
+					? undefined
+					: this.chatId || this.senderId || 0,
 			video,
 			...params,
 		});
@@ -685,7 +753,11 @@ class SendMixin<Bot extends BotLike> {
 			params.message_thread_id = this.threadId;
 
 		const response = await this.bot.api.sendAnimation({
-			chat_id: this.chatId || this.senderId || 0,
+			chat_id:
+				params.ephemeral_message_parameters?.callback_query_id &&
+				params.ephemeral_message_parameters.receiver_user_id === undefined
+					? undefined
+					: this.chatId || this.senderId || 0,
 			animation,
 			...params,
 		});
@@ -710,7 +782,11 @@ class SendMixin<Bot extends BotLike> {
 			params.message_thread_id = this.threadId;
 
 		const response = await this.bot.api.sendVideoNote({
-			chat_id: this.chatId || this.senderId || 0,
+			chat_id:
+				params.ephemeral_message_parameters?.callback_query_id &&
+				params.ephemeral_message_parameters.receiver_user_id === undefined
+					? undefined
+					: this.chatId || this.senderId || 0,
 			video_note: videoNote,
 			...params,
 		});
@@ -732,7 +808,11 @@ class SendMixin<Bot extends BotLike> {
 			params.message_thread_id = this.threadId;
 
 		const response = await this.bot.api.sendVoice({
-			chat_id: this.chatId || this.senderId || 0,
+			chat_id:
+				params.ephemeral_message_parameters?.callback_query_id &&
+				params.ephemeral_message_parameters.receiver_user_id === undefined
+					? undefined
+					: this.chatId || this.senderId || 0,
 			voice,
 			...params,
 		});
@@ -758,7 +838,11 @@ class SendMixin<Bot extends BotLike> {
 			params.message_thread_id = this.threadId;
 
 		const response = await this.bot.api.sendLocation({
-			chat_id: this.chatId || this.senderId || 0,
+			chat_id:
+				params.ephemeral_message_parameters?.callback_query_id &&
+				params.ephemeral_message_parameters.receiver_user_id === undefined
+					? undefined
+					: this.chatId || this.senderId || 0,
 			latitude,
 			longitude,
 			...params,
@@ -793,7 +877,11 @@ class SendMixin<Bot extends BotLike> {
 			params.message_thread_id = this.threadId;
 
 		const response = await this.bot.api.sendVenue({
-			chat_id: this.chatId || this.senderId || 0,
+			chat_id:
+				params.ephemeral_message_parameters?.callback_query_id &&
+				params.ephemeral_message_parameters.receiver_user_id === undefined
+					? undefined
+					: this.chatId || this.senderId || 0,
 			...params,
 		});
 
@@ -813,7 +901,11 @@ class SendMixin<Bot extends BotLike> {
 			params.message_thread_id = this.threadId;
 
 		const response = await this.bot.api.sendContact({
-			chat_id: this.chatId || this.senderId || 0,
+			chat_id:
+				params.ephemeral_message_parameters?.callback_query_id &&
+				params.ephemeral_message_parameters.receiver_user_id === undefined
+					? undefined
+					: this.chatId || this.senderId || 0,
 			...params,
 		});
 
@@ -875,7 +967,11 @@ class SendMixin<Bot extends BotLike> {
 			params.message_thread_id = this.threadId;
 
 		const response = await this.bot.api.sendSticker({
-			chat_id: this.chatId || this.senderId || 0,
+			chat_id:
+				params.ephemeral_message_parameters?.callback_query_id &&
+				params.ephemeral_message_parameters.receiver_user_id === undefined
+					? undefined
+					: this.chatId || this.senderId || 0,
 			sticker,
 			...params,
 		});
@@ -1145,174 +1241,174 @@ class SendMixin<Bot extends BotLike> {
 		return (async () => {
 			const chatId = this.chatId || this.senderId || 0;
 
-		// Build base params for sendMessageDraft, auto-forwarding threadId
-		const baseDraftParams: Record<string, unknown> = {
-			...options.draftParams,
-		};
-		if (
-			this.threadId &&
-			this.isTopicMessage?.() &&
-			!baseDraftParams.message_thread_id
-		) {
-			baseDraftParams.message_thread_id = this.threadId;
-		}
-
-		// Build base params for sendMessage, auto-forwarding businessConnectionId and threadId
-		const baseMessageParams: Record<string, unknown> = {
-			...options.messageParams,
-		};
-		if (
-			this.businessConnectionId &&
-			!baseMessageParams.business_connection_id
-		) {
-			baseMessageParams.business_connection_id = this.businessConnectionId;
-		}
-		if (
-			this.threadId &&
-			this.isTopicMessage?.() &&
-			!baseMessageParams.message_thread_id
-		) {
-			baseMessageParams.message_thread_id = this.threadId;
-		}
-
-		type Draft = {
-			id: number;
-			text: string;
-			entities: TelegramObjects.TelegramMessageEntity[];
-		};
-
-		const outerStream = stream;
-
-		async function* enumerateDrafts(): AsyncGenerator<Draft> {
-			let currentDraftId = 0;
-			let currentByteCount = 0;
-			let currentNegativeEntityOffset = 0;
-
-			for await (const chunk of outerStream) {
-				const {
-					draft_id,
-					text,
-					entities = [],
-				} = typeof chunk === "string"
-					? { text: chunk, draft_id: undefined, entities: [] }
-					: chunk;
-
-				const lastDraftId = currentDraftId;
-				const addedLength = text.length;
-
-				if (draft_id !== undefined) {
-					currentDraftId = draft_id;
-				} else if (currentByteCount + addedLength > 4096) {
-					currentDraftId++;
-				}
-
-				if (lastDraftId === currentDraftId) {
-					currentByteCount += addedLength;
-				} else {
-					currentNegativeEntityOffset += currentByteCount;
-					currentByteCount = addedLength;
-				}
-
-				yield {
-					id: draftIdOffset + currentDraftId,
-					text,
-					entities: entities.map((e) => ({
-						...e,
-						offset: e.offset - currentNegativeEntityOffset,
-					})),
-				};
+			// Build base params for sendMessageDraft, auto-forwarding threadId
+			const baseDraftParams: Record<string, unknown> = {
+				...options.draftParams,
+			};
+			if (
+				this.threadId &&
+				this.isTopicMessage?.() &&
+				!baseDraftParams.message_thread_id
+			) {
+				baseDraftParams.message_thread_id = this.threadId;
 			}
-		}
 
-		// Shared state between producer and consumer
-		let latest: Draft | undefined;
-		const complete: Draft[] = [];
-		let lock: PromiseWithResolvers<void> | undefined;
-		let running = true;
-		let exhausted = false;
-		const { signal } = options;
+			// Build base params for sendMessage, auto-forwarding businessConnectionId and threadId
+			const baseMessageParams: Record<string, unknown> = {
+				...options.messageParams,
+			};
+			if (
+				this.businessConnectionId &&
+				!baseMessageParams.business_connection_id
+			) {
+				baseMessageParams.business_connection_id = this.businessConnectionId;
+			}
+			if (
+				this.threadId &&
+				this.isTopicMessage?.() &&
+				!baseMessageParams.message_thread_id
+			) {
+				baseMessageParams.message_thread_id = this.threadId;
+			}
 
-		// Producer: consume iterator, accumulate drafts, signal consumer
-		async function pull() {
-			let current: Draft | undefined;
-			for await (const draft of enumerateDrafts()) {
-				if (!running || signal?.aborted) break;
-				if (current === undefined) {
-					current = draft;
-				} else if (current.id === draft.id) {
-					current.text += draft.text;
-					current.entities.push(...draft.entities);
-				} else {
-					complete.push(current);
-					current = draft;
+			type Draft = {
+				id: number;
+				text: string;
+				entities: TelegramObjects.TelegramMessageEntity[];
+			};
+
+			const outerStream = stream;
+
+			async function* enumerateDrafts(): AsyncGenerator<Draft> {
+				let currentDraftId = 0;
+				let currentByteCount = 0;
+				let currentNegativeEntityOffset = 0;
+
+				for await (const chunk of outerStream) {
+					const {
+						draft_id,
+						text,
+						entities = [],
+					} = typeof chunk === "string"
+						? { text: chunk, draft_id: undefined, entities: [] }
+						: chunk;
+
+					const lastDraftId = currentDraftId;
+					const addedLength = text.length;
+
+					if (draft_id !== undefined) {
+						currentDraftId = draft_id;
+					} else if (currentByteCount + addedLength > 4096) {
+						currentDraftId++;
+					}
+
+					if (lastDraftId === currentDraftId) {
+						currentByteCount += addedLength;
+					} else {
+						currentNegativeEntityOffset += currentByteCount;
+						currentByteCount = addedLength;
+					}
+
+					yield {
+						id: draftIdOffset + currentDraftId,
+						text,
+						entities: entities.map((e) => ({
+							...e,
+							offset: e.offset - currentNegativeEntityOffset,
+						})),
+					};
 				}
-				latest = current;
+			}
+
+			// Shared state between producer and consumer
+			let latest: Draft | undefined;
+			const complete: Draft[] = [];
+			let lock: PromiseWithResolvers<void> | undefined;
+			let running = true;
+			let exhausted = false;
+			const { signal } = options;
+
+			// Producer: consume iterator, accumulate drafts, signal consumer
+			async function pull() {
+				let current: Draft | undefined;
+				for await (const draft of enumerateDrafts()) {
+					if (!running || signal?.aborted) break;
+					if (current === undefined) {
+						current = draft;
+					} else if (current.id === draft.id) {
+						current.text += draft.text;
+						current.entities.push(...draft.entities);
+					} else {
+						complete.push(current);
+						current = draft;
+					}
+					latest = current;
+					if (lock !== undefined) {
+						lock.resolve();
+						lock = undefined;
+					}
+				}
+				if (current !== undefined) {
+					complete.push(current);
+				}
+				exhausted = true;
 				if (lock !== undefined) {
 					lock.resolve();
 					lock = undefined;
 				}
 			}
-			if (current !== undefined) {
-				complete.push(current);
-			}
-			exhausted = true;
-			if (lock !== undefined) {
-				lock.resolve();
-				lock = undefined;
-			}
-		}
 
-		// Consumer: send completed messages and draft previews
-		const messages: MessageContext<Bot>[] = [];
-		const bot = this.bot;
+			// Consumer: send completed messages and draft previews
+			const messages: MessageContext<Bot>[] = [];
+			const bot = this.bot;
 
-		async function push() {
-			try {
-				while (!exhausted || complete.length > 0) {
-					let draft: Draft | undefined;
+			async function push() {
+				try {
+					while (!exhausted || complete.length > 0) {
+						let draft: Draft | undefined;
 
-					// Priority 1: completed drafts -> sendMessage
-					draft = complete.shift();
-					if (draft !== undefined) {
-						const response = await bot.api.sendMessage({
-							chat_id: chatId,
-							text: draft.text,
-							entities: draft.entities,
-							...baseMessageParams,
-						});
-						messages.push(
-							new MessageContext({
-								bot,
-								payload: response,
-							}),
-						);
-						continue;
+						// Priority 1: completed drafts -> sendMessage
+						draft = complete.shift();
+						if (draft !== undefined) {
+							const response = await bot.api.sendMessage({
+								chat_id: chatId,
+								text: draft.text,
+								entities: draft.entities,
+								...baseMessageParams,
+							});
+							messages.push(
+								new MessageContext({
+									bot,
+									payload: response,
+								}),
+							);
+							continue;
+						}
+
+						// Priority 2: in-progress draft -> sendMessageDraft (skippable)
+						draft = latest;
+						if (draft !== undefined) {
+							latest = undefined;
+							await bot.api.sendMessageDraft({
+								chat_id: chatId,
+								draft_id: draft.id,
+								text: draft.text,
+								entities: draft.entities,
+								...baseDraftParams,
+							});
+							continue;
+						}
+
+						// Priority 3: nothing to do -> wait for producer
+						lock = Promise.withResolvers();
+						await lock.promise;
 					}
-
-					// Priority 2: in-progress draft -> sendMessageDraft (skippable)
-					draft = latest;
-					if (draft !== undefined) {
-						latest = undefined;
-						await bot.api.sendMessageDraft({
-							chat_id: chatId,
-							draft_id: draft.id,
-							text: draft.text,
-							entities: draft.entities,
-							...baseDraftParams,
-						});
-						continue;
-					}
-
-					// Priority 3: nothing to do -> wait for producer
-					lock = Promise.withResolvers();
-					await lock.promise;
+				} finally {
+					running = false;
 				}
-			} finally {
-				running = false;
 			}
-		}
 
-		await Promise.all([pull(), push()]);
+			await Promise.all([pull(), push()]);
 			return messages;
 		})();
 	}
