@@ -26,6 +26,10 @@ import type { ContextsMapping, MessageEventName } from "./types";
  *
  *  */
 export const contextsMappings = {
+	paid_messages_waived: Contexts.PaidMessagesWaivedContext,
+	ton_wallet_transfer: Contexts.TonWalletTransferContext,
+	shared_widget_query: Contexts.SharedWidgetQueryContext,
+	widget_query: Contexts.WidgetQueryContext,
 	callback_query: Contexts.CallbackQueryContext,
 	chat_join_request: Contexts.ChatJoinRequestContext,
 	chat_member: Contexts.ChatMemberContext,

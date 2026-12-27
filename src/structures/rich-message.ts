@@ -2,7 +2,9 @@ import type { TelegramObjects } from "@gramio/types";
 import { Inspect, Inspectable } from "inspectable";
 
 /** Flatten a {@link TelegramObjects.TelegramRichText | RichText} node to its plain text. */
-function flattenRichText(node: TelegramObjects.TelegramRichText | undefined): string {
+function flattenRichText(
+	node: TelegramObjects.TelegramRichText | undefined,
+): string {
 	if (node == null) return "";
 	if (typeof node === "string") return node;
 	if (Array.isArray(node)) return node.map(flattenRichText).join("");
@@ -39,16 +41,13 @@ function flattenRichBlock(block: TelegramObjects.TelegramRichBlock): string {
 		case "thinking":
 			return flattenRichText(b.text);
 		case "pullquote":
-		case "expandable_blockquote":
-			return joinVisible([
-				flattenRichText(b.text),
-				flattenRichText(b.credit),
-			]);
+			return joinVisible([flattenRichText(b.text), flattenRichText(b.credit)]);
 		case "list":
 			return (b.items as TelegramObjects.TelegramRichBlockListItem[])
 				.map((item) => item.blocks.map(flattenRichBlock).join("\n"))
 				.join("\n");
 		case "blockquote":
+		case "expandable_blockquote":
 			return joinVisible([
 				(b.blocks as TelegramObjects.TelegramRichBlock[])
 					.map(flattenRichBlock)
@@ -58,7 +57,9 @@ function flattenRichBlock(block: TelegramObjects.TelegramRichBlock): string {
 		case "details":
 			return [
 				flattenRichText(b.summary),
-				...(b.blocks as TelegramObjects.TelegramRichBlock[]).map(flattenRichBlock),
+				...(b.blocks as TelegramObjects.TelegramRichBlock[]).map(
+					flattenRichBlock,
+				),
 			]
 				.filter(Boolean)
 				.join("\n");
@@ -138,7 +139,10 @@ export class RichMessage {
 	 */
 	@Inspect({ nullable: false })
 	get text(): string {
-		return this.payload.blocks.map(flattenRichBlock).filter(Boolean).join("\n\n");
+		return this.payload.blocks
+			.map(flattenRichBlock)
+			.filter(Boolean)
+			.join("\n\n");
 	}
 
 	toString() {

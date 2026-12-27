@@ -1,3 +1,6 @@
+import { TonWalletTransfer } from "./ton-wallet-transfer";
+import { PaidMessagesWaived } from "./paid-messages-waived";
+import { Widget } from "./widget";
 import type { TelegramObjects } from "@gramio/types";
 import { Inspect, Inspectable } from "inspectable";
 import { memoizeGetters } from "../utils";
@@ -1244,9 +1247,42 @@ export class Message {
 
 		return new PollOptionDeleted(poll_option_deleted);
 	}
+
+	/**
+	 * *Optional*. Message is an HTML widget, information about the widget
+	 */
+	@Inspect({ nullable: false })
+	get widget() {
+		return this.payload.widget == null
+			? undefined
+			: new Widget(this.payload.widget);
+	}
+
+	/**
+	 * *Optional*. Service message: the sender of the message used a link of the other user, which allows sending messages to the user without paying Telegram Stars
+	 */
+	@Inspect({ nullable: false })
+	get paidMessagesWaived() {
+		return this.payload.paid_messages_waived == null
+			? undefined
+			: new PaidMessagesWaived(this.payload.paid_messages_waived);
+	}
+
+	/**
+	 * *Optional*. Service message: a transfer with a TON wallet
+	 */
+	@Inspect({ nullable: false })
+	get tonWalletTransfer() {
+		return this.payload.ton_wallet_transfer == null
+			? undefined
+			: new TonWalletTransfer(this.payload.ton_wallet_transfer);
+	}
 }
 
 memoizeGetters(Message, [
+	"widget",
+	"paidMessagesWaived",
+	"tonWalletTransfer",
 	"from",
 	"senderChat",
 	"receiverUser",

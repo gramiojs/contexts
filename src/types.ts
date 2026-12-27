@@ -140,6 +140,10 @@ export type MessageContextWithRequiredFrom<Bot extends BotLike> = Constructor<
 
 /** Mapping events to their contexts */
 export type ContextsMapping<Bot extends BotLike> = {
+	paid_messages_waived: Contexts.PaidMessagesWaivedContext<Bot>;
+	ton_wallet_transfer: Contexts.TonWalletTransferContext<Bot>;
+	shared_widget_query: Contexts.SharedWidgetQueryContext<Bot>;
+	widget_query: Contexts.WidgetQueryContext<Bot>;
 	callback_query: Contexts.CallbackQueryContext<Bot>;
 	chat_join_request: Contexts.ChatJoinRequestContext<Bot>;
 	chat_member: Contexts.ChatMemberContext<Bot>;
@@ -241,6 +245,8 @@ export type ContextType<
 
 /** Union type of MessageEvent names */
 export type MessageEventName =
+	| "paid_messages_waived"
+	| "ton_wallet_transfer"
 	| "new_chat_members"
 	| "left_chat_member"
 	| "new_chat_title"
@@ -360,7 +366,7 @@ export type Optional<T, K extends keyof T> =
 	};
 
 /** Type util to make chat_id optional and add type property */
-type id<T, I extends { chat_id: string | number }> = { type: T } & Optional<
+type id<T, I extends { chat_id?: string | number }> = { type: T } & Optional<
 	I,
 	"chat_id"
 >;

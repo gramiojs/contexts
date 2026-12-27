@@ -1,3 +1,5 @@
+import { SharedWidgetQuery } from "./shared-widget-query";
+import { WidgetQuery } from "./widget-query";
 import type { TelegramObjects } from "@gramio/types";
 import { Inspect, Inspectable } from "inspectable";
 import { memoizeGetters } from "../utils";
@@ -253,9 +255,31 @@ export class Update {
 
 		return new ChatBoostRemoved(removed_chat_boost);
 	}
+
+	/**
+	 * *Optional*. New incoming query from a widget in a message sent by the bot or via the bot
+	 */
+	@Inspect({ nullable: false })
+	get widgetQuery() {
+		return this.payload.widget_query == null
+			? undefined
+			: new WidgetQuery(this.payload.widget_query);
+	}
+
+	/**
+	 * *Optional*. New incoming query from a forwarded message with a shared widget
+	 */
+	@Inspect({ nullable: false })
+	get sharedWidgetQuery() {
+		return this.payload.shared_widget_query == null
+			? undefined
+			: new SharedWidgetQuery(this.payload.shared_widget_query);
+	}
 }
 
 memoizeGetters(Update, [
+	"widgetQuery",
+	"sharedWidgetQuery",
 	"message",
 	"editedMessage",
 	"channelPost",

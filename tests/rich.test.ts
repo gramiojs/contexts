@@ -13,22 +13,29 @@ function makeCtx(calls: { method: string; params: Record<string, unknown> }[]) {
 	const api = new Proxy(
 		{},
 		{
-			get:
-				(_t, method: string) =>
-				(params: Record<string, unknown>) => {
-					calls.push({ method, params });
-					return Promise.resolve(
-						method === "editMessageText"
-							? true
-							: { message_id: 2, chat: { id: 123, type: "private" }, date: 0, text: "" },
-					);
-				},
+			get: (_t, method: string) => (params: Record<string, unknown>) => {
+				calls.push({ method, params });
+				return Promise.resolve(
+					method === "editMessageText"
+						? true
+						: {
+								message_id: 2,
+								chat: { id: 123, type: "private" },
+								date: 0,
+								text: "",
+							},
+				);
+			},
 		},
 	);
 	// biome-ignore lint/suspicious/noExplicitAny: test harness fakes the bot
 	return new MessageContext({
 		bot: { api } as any,
-		payload: { message_id: 1, chat: { id: 123, type: "private" }, date: 0 } as any,
+		payload: {
+			message_id: 1,
+			chat: { id: 123, type: "private" },
+			date: 0,
+		} as any,
 	});
 }
 
@@ -88,7 +95,9 @@ describe("rich routing in context methods", () => {
 		const calls: { method: string; params: Record<string, unknown> }[] = [];
 		await makeCtx(calls).reply(fakeRich("body") as unknown as string);
 		expect(calls[0].method).toBe("sendRichMessage");
-		expect((calls[0].params.reply_parameters as { message_id: number }).message_id).toBe(1);
+		expect(
+			(calls[0].params.reply_parameters as { message_id: number }).message_id,
+		).toBe(1);
 	});
 
 	test("editText(RichString) → editMessageText with rich_message, no text", async () => {
@@ -192,7 +201,7 @@ describe("receiving rich messages → ctx.richMessage + .text flattener", () => 
 			},
 			{
 				type: "expandable_blockquote",
-				text: "Hidden details",
+				blocks: [{ type: "paragraph", text: "Hidden details" }],
 				credit: "Source",
 			},
 			{
@@ -296,7 +305,10 @@ describe("streamMessage — await using handle (plain text)", () => {
 		const calls: { method: string; params: Record<string, unknown> }[] = [];
 		const draft = makeCtx(calls).streamMessage({ throttle: 0 });
 		draft.append("Hello ");
-		draft.append({ text: "world", entities: [{ type: "bold", offset: 0, length: 5 }] });
+		draft.append({
+			text: "world",
+			entities: [{ type: "bold", offset: 0, length: 5 }],
+		});
 		const messages = await draft.finalize();
 
 		const sent = calls.filter((c) => c.method === "sendMessage");

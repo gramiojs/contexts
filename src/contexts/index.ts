@@ -75,3 +75,11 @@ export * from "./video-chat-scheduled.ts";
 export * from "./video-chat-started.ts";
 export * from "./web-app-data.ts";
 export * from "./write-access-allowed.ts";
+
+export * from "./widget-query";
+
+export * from "./shared-widget-query";
+
+export * from "./ton-wallet-transfer";
+
+export * from "./paid-messages-waived";

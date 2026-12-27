@@ -21,6 +21,20 @@ type WithQuote<T = {}> = { quote: string } & T;
 
 /** This object represents a mixin which has `id` field and can invoke `id`-dependent methods */
 class NodeMixin<Bot extends BotLike> {
+	/** Updates data of a widget in this message. */
+	editWidgetData(
+		params: Optional<
+			TelegramParams.EditMessageWidgetDataParams,
+			"chat_id" | "message_id"
+		> = {},
+	) {
+		return this.bot.api.editMessageWidgetData({
+			chat_id: this.chatId,
+			message_id: this.id,
+			...params,
+		});
+	}
+
 	/** Replies to current message */
 	reply(
 		text: TelegramParams.SendMessageParams["text"] | RichStringLike,

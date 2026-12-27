@@ -1,3 +1,5 @@
+import { memoizeGetters } from "../utils";
+import { User } from "./user";
 import type { TelegramObjects } from "@gramio/types";
 import { Inspect, Inspectable } from "inspectable";
 
@@ -28,4 +30,16 @@ export class WriteAccessAllowed {
 	get fromAttachmentMenu() {
 		return this.payload.web_app_name;
 	}
+
+	/**
+	 * *Optional*. The owner of the bot, if the access was granted when the owner invited the user to the private chat with the bot. Bot owners can invite up to 10 users at once by pressing the link `https://t.me/botinvite/<bot_username>`.
+	 */
+	@Inspect({ nullable: false })
+	get inviter() {
+		return this.payload.inviter == null
+			? undefined
+			: new User(this.payload.inviter);
+	}
 }
+
+memoizeGetters(WriteAccessAllowed, ["inviter"]);
